@@ -7,7 +7,11 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var gameModel = GameModelView()
+
+    @StateObject private var gameModel = GameViewModel()
+    @StateObject private var timerModel = TimerViewModel(start: 55 * 60)
+
+    @State private var isPressed = false
 
     var body: some View {
         VStack(spacing: 24) {
@@ -19,48 +23,70 @@ struct ContentView: View {
             )
             .rotationEffect(.degrees(180))
 
-            HStack(spacing: 48) {
+            HStack {
+
                 Button {
                     gameModel.resetAll()
                 } label: {
-                    Image("Meeple")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 50, height: 50)
-                        .background(
-                            Circle()
-                                .fill(Color(UIColor.darkGray))
-                                .frame(width: 50, height: 50)
-                        )
-                        .clipShape(Circle())
-                        .overlay(
-                            Circle()
-                                .stroke(Color.white, lineWidth: 3)
-                                .frame(width: 50, height: 50)
-                        )
-                        .shadow(radius: 4)
-                }
-                .font(.headline)
-                .foregroundColor(Color(UIColor.systemGray))
-                .padding(.vertical, 8)
-                .padding(.horizontal, 20)
-                .cornerRadius(12)
-                
-                
-                Button {
-                    gameModel.changeMode()
-                } label: {
-                    Image(systemName: "gamecontroller.circle.fill")
+
+                    Image(systemName: "arrow.clockwise.heart.fill")
                         .font(.system(size: 50))
                         .foregroundColor(Color(UIColor.systemGray))
                         .shadow(radius: 4)
-                        .overlay(
-                            Circle()
-                                .stroke(Color.white, lineWidth: 3)
-                                .frame(width: 50, height: 50)
-                        )
-                    
+
                 }
+
+                Button {
+
+                    if isPressed {
+                        timerModel.stopCountdown()
+                        isPressed = false
+                    } else {
+                        timerModel.startCountdown()
+                        isPressed = true
+                    }
+
+                } label: {
+                    isPressed
+                        ? Image(systemName: "pause.circle.fill")
+                        : Image(systemName: "play.circle.fill")
+
+                }
+                .buttonStyle(ControlButtonStyle())
+
+                Text("\(timerModel.timeString)")
+                    .font(.system(size: 30, weight: .bold, design: .monospaced))
+
+                Button {
+
+                    timerModel.reset(
+                        to:
+                            gameModel.mode == "CC" ? 55 * 60 : 35 * 60
+                    )
+
+                    isPressed = false
+
+                } label: {
+                    Image(
+                        systemName:
+                            "arrow.trianglehead.2.clockwise.rotate.90.circle.fill"
+                    )
+                }
+                .buttonStyle(ControlButtonStyle())
+
+                Button {
+                    gameModel.changeMode()
+                    timerModel.reset(
+                        to:
+                            gameModel.mode == "CC" ? 55 * 60 : 35 * 60
+                    )
+
+                    isPressed = false
+                } label: {
+                    Image(systemName: "gamecontroller.circle.fill")
+                }
+                .buttonStyle(ControlButtonStyle())
+
             }
 
             LifeView(
@@ -74,6 +100,15 @@ struct ContentView: View {
             Color(UIColor.systemBackground)
                 .ignoresSafeArea()
         )
+    }
+}
+
+struct ControlButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 50))
+            .foregroundColor(Color(UIColor.systemGray))
+            .shadow(radius: 4)
     }
 }
 

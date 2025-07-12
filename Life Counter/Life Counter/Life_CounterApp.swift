@@ -9,6 +9,7 @@ import SwiftUI
 
 @main
 struct Life_CounterApp: App {
+    
 
     var body: some Scene {
         WindowGroup {

@@ -1,13 +1,13 @@
 import Combine
 //
-//  GameModelView.swift
+//  GameViewModel.swift
 //  Life Counter
 //
 //  Created by Linus on 08.07.25.
 //
 import Foundation
 
-class GameModelView: ObservableObject {
+class GameViewModel: ObservableObject {
     @Published var life1: Int = 40
     @Published var life2: Int = 40
     @Published var mode: String = "CC"
