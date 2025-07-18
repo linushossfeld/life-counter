@@ -1,5 +1,5 @@
 //
-//  Life_CounterApp.swift
+//  LifeCounterApp.swift
 //  Life Counter
 //
 //  Created by Linus on 08.07.25.
@@ -8,9 +8,8 @@
 import SwiftUI
 
 @main
-struct Life_CounterApp: App {
+struct LifeCounterApp: App {
     
-
     var body: some Scene {
         WindowGroup {
             ContentView()

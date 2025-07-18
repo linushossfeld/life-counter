@@ -27,38 +27,70 @@ struct LifeView: View {
                 )
                 .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 10)
 
-            HStack() {
+            HStack {
 
-                Button {
-                    pendingDelta += 1
-                    scheduleApplyDelta()
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundColor(color)
+                if player == 2 {
+                    Button {
+                        pendingDelta += 1
+                        scheduleApplyDelta()
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 30, weight: .bold))
+                            .foregroundColor(color)
+                    }
+                    .buttonStyle(CircleButtonStyle())
+
+                    Spacer()
+
+                    Text("\(life)")
+                        .font(.system(size: 60, weight: .black))
+                        .foregroundColor(.white)
+                        .shadow(radius: 5)
+
+                    Spacer()
+
+                    Button {
+                        pendingDelta -= 1
+                        scheduleApplyDelta()
+                    } label: {
+                        Image(systemName: "minus")
+                            .font(.system(size: 30, weight: .bold))
+                            .foregroundColor(color)
+                    }
+                    .buttonStyle(CircleButtonStyle())
+                } else {
+
+                    Button {
+                        pendingDelta -= 1
+                        scheduleApplyDelta()
+                    } label: {
+                        Image(systemName: "minus")
+                            .font(.system(size: 30, weight: .bold))
+                            .foregroundColor(color)
+                    }
+                    .buttonStyle(CircleButtonStyle())
+
+                    Spacer()
+
+                    Text("\(life)")
+                        .font(.system(size: 60, weight: .black))
+                        .foregroundColor(.white)
+                        .shadow(radius: 5)
+
+                    Spacer()
+
+                    Button {
+                        pendingDelta += 1
+                        scheduleApplyDelta()
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 30, weight: .bold))
+                            .foregroundColor(color)
+                    }
+                    .buttonStyle(CircleButtonStyle())
                 }
-                .buttonStyle(CircleButtonStyle())
-                
-                Spacer()
-
-                Text("\(life)")
-                    .font(.system(size: 60, weight: .black))
-                    .foregroundColor(.white)
-                    .shadow(radius: 5)
-
-                Spacer()
-                
-                Button {
-                    pendingDelta -= 1
-                    scheduleApplyDelta()
-                } label: {
-                    Image(systemName: "minus")
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundColor(color)
-                }
-                .buttonStyle(CircleButtonStyle())
             }
-            .padding(.horizontal,40)
+            .padding(.horizontal, 40)
 
             if pendingDelta != 0 {
                 Text(
@@ -71,38 +103,28 @@ struct LifeView: View {
                 .shadow(radius: 3)
                 .offset(y: -80)
                 .transition(.opacity)
-                
+
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal)
     }
-    
+
     private func scheduleApplyDelta() {
-            
-            workItem?.cancel()
 
-            let item = DispatchWorkItem {
-                life += pendingDelta
-                pendingDelta = 0
-                workItem = nil
-            }
-            workItem = item
+        workItem?.cancel()
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: item)
+        let item = DispatchWorkItem {
+            life += pendingDelta
+            pendingDelta = 0
+            workItem = nil
         }
-}
+        workItem = item
 
-struct CircleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(width: 60, height: 60)
-            .background(Color.white.opacity(0.9))
-            .clipShape(Circle())
-            .shadow(color: .black.opacity(0.2), radius: 5, x: 0, y: 5)
-            .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: item)
     }
 }
+
 
 struct LifeView_Previews: PreviewProvider {
     // 1) State-Variable für die Preview

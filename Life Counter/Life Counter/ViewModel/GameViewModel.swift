@@ -7,10 +7,22 @@ import Combine
 //
 import Foundation
 
+enum GameMode: String {
+    case classic = "CC"
+    case blitz   = "Blitz"
+
+    var startingLife: Int {
+        switch self {
+        case .classic: return 40
+        case .blitz:   return 20
+        }
+    }
+}
+
 class GameViewModel: ObservableObject {
     @Published var life1: Int = 40
     @Published var life2: Int = 40
-    @Published var mode: String = "CC"
+    @Published var mode: GameMode = .classic
 
     func incLife(player: Int) {
         if player == 1 {
@@ -28,28 +40,13 @@ class GameViewModel: ObservableObject {
         }
     }
 
-    func resetAll() {
-        
-        if mode == "CC" {
-            life1 = 40
-            life2 = 40
-        } else {
-            life1 = 20
-            life2 = 20
-        }
+    func resetToDefaultLife() {
+        life1 = mode.startingLife
+        life2 = mode.startingLife
     }
 
-    func changeMode() {
-
-        if mode == "Blitz" {
-            life1 = 40
-            life2 = 40
-            mode = "CC"
-        } else {
-            life1 = 20
-            life2 = 20
-            mode = "Blitz"
-        }
-
+    func toggleMode() {
+        mode = (mode == .classic) ? .blitz : .classic
+        resetToDefaultLife()
     }
 }
