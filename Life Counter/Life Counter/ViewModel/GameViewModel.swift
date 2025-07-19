@@ -1,4 +1,3 @@
-import Combine
 //
 //  GameViewModel.swift
 //  Life Counter
@@ -20,8 +19,18 @@ enum GameMode: String {
 }
 
 class GameViewModel: ObservableObject {
-    @Published var life1: Int = 40
-    @Published var life2: Int = 40
+    
+    @Published var history = HistoryViewModel()
+    @Published var life1: Int = 40 {
+        didSet {
+            history.log(player: 1, delta: life1 - oldValue, newLife: life1)
+        }
+    }
+    @Published var life2: Int = 40 {
+        didSet {
+            history.log(player: 2, delta: life2 - oldValue, newLife: life2)
+        }
+    }
     @Published var mode: GameMode = .classic
 
     func incLife(player: Int) {
@@ -43,6 +52,7 @@ class GameViewModel: ObservableObject {
     func resetToDefaultLife() {
         life1 = mode.startingLife
         life2 = mode.startingLife
+        history.clear()
     }
 
     func toggleMode() {
