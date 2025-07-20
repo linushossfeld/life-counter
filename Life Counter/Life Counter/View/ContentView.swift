@@ -18,11 +18,12 @@ struct ContentView: View {
             VStack(spacing: 16) {
 
                 LifeView(
-                    life: $gameModel.life1,
-                    color: Color("PastelRed"),
-                    player: 1
-                )
+                                    gameModel: gameModel,
+                                    player: 1,
+                                    color: Color("PastelRed")
+                                )
                 .rotationEffect(.degrees(180))
+                .id(gameModel.resetToken)
                 
                 Text("\(timerModel.timeString)")
                     .font(.system(size: 36, weight: .bold, design: .monospaced))
@@ -65,10 +66,11 @@ struct ContentView: View {
                     .font(.system(size: 36, weight: .bold, design: .monospaced))
 
                 LifeView(
-                    life: $gameModel.life2,
-                    color: Color("PastelBlue"),
-                    player: 2
+                    gameModel: gameModel,
+                    player: 2,
+                    color: Color("PastelBlue")
                 )
+                .id(gameModel.resetToken)
             }
             .onAppear {
                 UIApplication.shared.isIdleTimerDisabled = true
