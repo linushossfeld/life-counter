@@ -32,29 +32,42 @@ class GameViewModel: ObservableObject {
         }
     }
     @Published var mode: GameMode = .classic
+    @Published var resetToken = UUID()
 
-    func incLife(player: Int) {
-        if player == 1 {
-            life1 += 1
-        } else {
-            life2 += 1
+    private var pendingItems: [Int: DispatchWorkItem] = [:]
+
+      func scheduleChange(player: Int, delta: Int) {
+        // vorherige Anfrage abbrechen
+        pendingItems[player]?.cancel()
+
+        let item = DispatchWorkItem { [weak self] in
+          guard let self = self else { return }
+          self.changeLife(player: player, by: delta)
         }
-    }
+        pendingItems[player] = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: item)
+      }
 
-    func decLife(player: Int) {
-        if player == 1 {
-            life1 -= 1
-        } else {
-            life2 -= 1
-        }
-    }
+      private func changeLife(player: Int, by delta: Int) {
+        if player == 1 { life1 += delta } else { life2 += delta }
+      }
 
-    func resetToDefaultLife() {
+      func resetToDefaultLife() {
+        // ② alle ausstehenden Items abbrechen
+        pendingItems.values.forEach { $0.cancel() }
+        pendingItems.removeAll()
+
+        // ③ Life zurücksetzen + History löschen
         life1 = mode.startingLife
         life2 = mode.startingLife
         history.clear()
-    }
+          
+          resetToken = UUID()
+      }
 
+      private func logChange(_ player: Int, old: Int, new: Int) {
+        history.log(player: player, delta: new - old, newLife: new)
+      }
     func toggleMode() {
         mode = (mode == .classic) ? .blitz : .classic
         resetToDefaultLife()
