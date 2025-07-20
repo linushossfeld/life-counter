@@ -12,7 +12,7 @@ struct TimerControlsView: View {
     let gameMode: GameMode
 
     var body: some View {
-        HStack(spacing: 20) {
+        HStack {
             Button {
                 if isRunning {
                     timerModel.stopCountdown()
@@ -30,8 +30,6 @@ struct TimerControlsView: View {
             }
             .buttonStyle(ControlButtonStyle())
 
-            Text("\(timerModel.timeString)")
-                .font(.system(size: 30, weight: .bold, design: .monospaced))
 
             Button {
 
